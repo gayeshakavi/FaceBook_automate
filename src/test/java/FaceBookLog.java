@@ -23,6 +23,5 @@ public class FaceBookLog {
         driver.findElement(By.id("pass")).sendKeys("123456");
         driver.findElement(By.name("login")).click();
 
-
     }
 }
