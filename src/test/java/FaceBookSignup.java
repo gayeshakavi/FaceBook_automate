@@ -56,7 +56,6 @@ public class FaceBookSignup {
 
         // Password field
         driver.findElement(By.name("reg_passwd__")).sendKeys("abcd@123");
-
         // Date of birth with explicit element waits
         WebElement day = wait.until(ExpectedConditions.elementToBeClickable(
                 By.name("birthday_day")
