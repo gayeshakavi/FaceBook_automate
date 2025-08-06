@@ -1,17 +1,18 @@
 import io.github.bonigarcia.wdm.WebDriverManager;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-
 import java.time.Duration;
 
 public class FaceBookSignup {
 
     WebDriver driver;
+    WebDriverWait wait;
 
     @BeforeMethod
     public void setUp() {
@@ -19,40 +20,72 @@ public class FaceBookSignup {
         driver = new ChromeDriver();
         driver.manage().window().maximize();
         driver.get("https://www.facebook.com/");
+        wait = new WebDriverWait(driver, Duration.ofSeconds(20)); // Increased timeout
     }
 
     @Test
     public void testFacebookSignup() throws InterruptedException {
-        // Click "Create new account"
-        driver.findElement(By.linkText("Create new account")).click();
+        // Click "Create new account" with explicit wait
+        wait.until(ExpectedConditions.elementToBeClickable(By.linkText("Create new account"))).click();
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        // Wait for signup form container to be visible
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//div[contains(@id,'reg_form_box')]")
+        ));
 
         // Fill in user details
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("firstname"))).sendKeys("Gaye");
-        driver.findElement(By.name("lastname")).sendKeys("Kavi");
-        driver.findElement(By.name("reg_email__")).sendKeys("gaye1234@gmail.com");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("firstname")))
+                .sendKeys("onlyfortest");
+        driver.findElement(By.name("lastname")).sendKeys("onlyfortest");
 
-        // Confirm email
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("reg_email_confirmation__")))
-                .sendKeys("gaye1234@gmail.com");
+        // Enter email and trigger validation with JavaScript blur
+        WebElement emailField = driver.findElement(By.name("reg_email__"));
+        emailField.sendKeys("onlyfortest1903@gmail.com");
+        ((JavascriptExecutor) driver).executeScript("arguments[0].blur();", emailField);
 
-        // Enter password
-        driver.findElement(By.name("reg_passwd__")).sendKeys("TestPassword123");
+        // Handle email confirmation field
+        try {
+            WebElement confirmField = wait.until(ExpectedConditions.presenceOfElementLocated(
+                    By.name("reg_email_confirmation__")
+            ));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].value = arguments[1]",
+                    confirmField, "onlyfortest1903@gmail.com");
+        } catch (TimeoutException e) {
+            System.out.println("Confirmation field not found, proceeding without it");
+        }
 
-        // Select date of birth
-        driver.findElement(By.name("birthday_day")).sendKeys("10");
-        driver.findElement(By.name("birthday_month")).sendKeys("Jan");
-        driver.findElement(By.name("birthday_year")).sendKeys("2000");
+        // Password field
+        driver.findElement(By.name("reg_passwd__")).sendKeys("abcd@123");
+        // Date of birth with explicit element waits
+        WebElement day = wait.until(ExpectedConditions.elementToBeClickable(
+                By.name("birthday_day")
+        ));
+        new Select(day).selectByVisibleText("6");
 
-        // Select gender (e.g., Female = value="1", Male = value="2", Custom = value="-1")
-        driver.findElement(By.xpath("//input[@value='2']")).click(); // Select Male
+        WebElement month = driver.findElement(By.name("birthday_month"));
+        new Select(month).selectByVisibleText("Aug");
 
-        // Click "Sign Up" button
-        driver.findElement(By.name("websubmit")).click();
+        WebElement year = driver.findElement(By.name("birthday_year"));
+        new Select(year).selectByVisibleText("2000");
 
-        // Optional: wait and close
-        Thread.sleep(3000);
-        driver.quit();
+        // Gender selection using visible text
+        wait.until(ExpectedConditions.elementToBeClickable(
+                By.xpath("//label[contains(.,'Male')]")
+        )).click();
+
+        // Sign up button
+        WebElement submitButton = wait.until(ExpectedConditions.elementToBeClickable(
+                By.name("websubmit")
+        ));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", submitButton);
+
+        Thread.sleep(5000); // For demo purposes only
+    }
+
+    @AfterMethod
+    public void tearDown() {
+        if (driver != null) {
+            driver.quit();
+        }
     }
 }
