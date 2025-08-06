@@ -1,6 +1,7 @@
 import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -24,12 +25,15 @@ public class FaceBookSignup {
     @Test
     public void testFacebookSignup() throws InterruptedException {
         // Click "Create new account"
-        driver.findElement(By.linkText("Create new account")).click();
-
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        WebElement createBtn = wait.until(ExpectedConditions.elementToBeClickable(By.linkText("Create new account")));
+        createBtn.click();
+
+        // Wait until the first name field is visible (modal fully loaded)
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("firstname")));
 
         // Fill in user details
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("firstname"))).sendKeys("onlyfortest");
+        driver.findElement(By.name("firstname")).sendKeys("onlyfortest");
         driver.findElement(By.name("lastname")).sendKeys("onlyfortest");
         driver.findElement(By.name("reg_email__")).sendKeys("onlyfortest1903@gmail.com");
 
@@ -37,21 +41,22 @@ public class FaceBookSignup {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("reg_email_confirmation__")))
                 .sendKeys("onlyfortest1903@gmail.com");
 
-        // Enter password
-        driver.findElement(By.name("reg_passwd__")).sendKeys("abcd@123");
+        // Wait for password field and enter password
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("reg_passwd__")))
+                .sendKeys("abcd@123");
 
         // Select date of birth
         driver.findElement(By.name("birthday_day")).sendKeys("20");
         driver.findElement(By.name("birthday_month")).sendKeys("Dec");
         driver.findElement(By.name("birthday_year")).sendKeys("1980");
 
-        // Select gender (e.g., Female = value="1", Male = value="2", Custom = value="-1")
-        driver.findElement(By.xpath("//input[@value='2']")).click(); // Select Male
+        // Wait for and select gender radio button
+        wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//input[@value='2']"))).click(); // Male
 
-        // Click "Sign Up" button
-        driver.findElement(By.name("websubmit")).click();
+        // Wait for and click "Sign Up" button
+        wait.until(ExpectedConditions.elementToBeClickable(By.name("websubmit"))).click();
 
-        // Optional: wait and close
+        // Wait for few seconds and quit
         Thread.sleep(3000);
         driver.quit();
     }
