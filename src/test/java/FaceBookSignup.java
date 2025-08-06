@@ -1,63 +1,54 @@
-import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
-
-import java.time.Duration;
+import io.github.bonigarcia.wdm.WebDriverManager;
 
 public class FaceBookSignup {
 
-    WebDriver driver;
-
-    @BeforeMethod
-    public void setUp() {
+    public static void main(String[] args) {
         WebDriverManager.chromedriver().setup();
-        driver = new ChromeDriver();
+
+        WebDriver driver = new ChromeDriver();
         driver.manage().window().maximize();
+
         driver.get("https://www.facebook.com/");
-    }
+        driver.findElement(By.linkText("Create new account")).click();
 
-    @Test
-    public void testFacebookSignup() throws InterruptedException {
-        // Click "Create new account"
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        WebElement createBtn = wait.until(ExpectedConditions.elementToBeClickable(By.linkText("Create new account")));
-        createBtn.click();
+        try {
+            Thread.sleep(3000);  // Wait for the signup modal to appear
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
 
-        // Wait until the first name field is visible (modal fully loaded)
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("firstname")));
+        driver.findElement(By.name("firstname")).sendKeys("Kavindi");
+        driver.findElement(By.name("lastname")).sendKeys("Tharuka");
+        driver.findElement(By.name("reg_email__")).sendKeys("testemail1234@gmail.com");
+        driver.findElement(By.name("reg_email_confirmation__")).sendKeys("testemail1234@gmail.com");
 
-        // Fill in user details
-        driver.findElement(By.name("firstname")).sendKeys("onlyfortest");
-        driver.findElement(By.name("lastname")).sendKeys("onlyfortest");
-        driver.findElement(By.name("reg_email__")).sendKeys("onlyfortest1903@gmail.com");
+        // ✅ Corrected password field locator
+        driver.findElement(By.name("reg_passwd__")).sendKeys("Test@1234");
 
-        // Confirm email
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("reg_email_confirmation__")))
-                .sendKeys("onlyfortest1903@gmail.com");
+        // Select birthday
+        driver.findElement(By.name("birthday_day")).sendKeys("10");
+        driver.findElement(By.name("birthday_month")).sendKeys("Jan");
+        driver.findElement(By.name("birthday_year")).sendKeys("2001");
 
-        // Wait for password field and enter password
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("reg_passwd__")))
-                .sendKeys("abcd@123");
+        // ✅ Corrected gender radio button (female)
+        WebElement genderFemale = driver.findElement(By.xpath("//input[@name='sex' and @value='1']"));
+        genderFemale.click();
 
-        // Select date of birth
-        driver.findElement(By.name("birthday_day")).sendKeys("20");
-        driver.findElement(By.name("birthday_month")).sendKeys("Dec");
-        driver.findElement(By.name("birthday_year")).sendKeys("1980");
+        // ✅ Corrected Sign Up button locator
+        WebElement signUpBtn = driver.findElement(By.name("websubmit"));
+        signUpBtn.click();
 
-        // Wait for and select gender radio button
-        wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//input[@value='2']"))).click(); // Male
+        // Optional: wait before closing
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
 
-        // Wait for and click "Sign Up" button
-        wait.until(ExpectedConditions.elementToBeClickable(By.name("websubmit"))).click();
-
-        // Wait for few seconds and quit
-        Thread.sleep(3000);
         driver.quit();
     }
 }
