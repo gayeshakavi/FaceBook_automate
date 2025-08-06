@@ -21,34 +21,38 @@ public class FaceBookSignup {
         driver.get("https://www.facebook.com/");
     }
 
-
     @Test
     public void testFacebookSignup() throws InterruptedException {
+        // Click "Create new account"
         driver.findElement(By.linkText("Create new account")).click();
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
-        // Fill basic info
+        // Fill in user details
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("firstname"))).sendKeys("Gaye");
         driver.findElement(By.name("lastname")).sendKeys("Kavi");
         driver.findElement(By.name("reg_email__")).sendKeys("gaye1234@gmail.com");
 
-        // Wait for confirmation field to appear
+        // Confirm email
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("reg_email_confirmation__")))
                 .sendKeys("gaye1234@gmail.com");
 
+        // Enter password
         driver.findElement(By.name("reg_passwd__")).sendKeys("TestPassword123");
 
-        // Date of birth
+        // Select date of birth
         driver.findElement(By.name("birthday_day")).sendKeys("10");
         driver.findElement(By.name("birthday_month")).sendKeys("Jan");
         driver.findElement(By.name("birthday_year")).sendKeys("2000");
 
-        // Gender
-        driver.findElement(By.xpath("//*[@id=\"u_0_d_y1\"]/span[1]/label")).click();
+        // Select gender (e.g., Female = value="1", Male = value="2", Custom = value="-1")
+        driver.findElement(By.xpath("//input[@value='2']")).click(); // Select Male
 
-        // Submit form
-        driver.findElement(By.name("Sign Up")).click();
+        // Click "Sign Up" button
+        driver.findElement(By.name("websubmit")).click();
+
+        // Optional: wait and close
+        Thread.sleep(3000);
+        driver.quit();
     }
-
 }
